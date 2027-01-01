@@ -1,20 +1,11 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# sellerpilot.cloud
 
-# Run and deploy your AI Studio app
+Düz HTML üreten küçük site. `main` dalına gönderim **canlı siteyi yayınlar**.
 
-This contains everything you need to run your app locally.
+- `npm ci && npm run build` siteyi `dist/` klasörüne yazar, `npm test` bağlantıları ve kuralları denetler.
+- Rakamlar ve fiyatlar yalnız `site/veri.mjs` dosyasındadır. Fiyat değişirse panelle aynı anda değişir.
+- Sayfalar `site/sayfalar/`, ortak çerçeve `site/kabuk.mjs`, görünüm `public/site.css`.
+- Blog yazıları `blogContent*.ts`, yasal metinler `site/yasal/` (sözleri değiştirilmez).
+- `api/gorusme.js`: /kurumsal formunu e-posta ve Telegram'a iletir.
 
-View your app in AI Studio: https://ai.studio/apps/drive/1RSCOaRchJgewv-BQ9stMDVI4JEeO6TzZ
-
-## Run Locally
-
-**Prerequisites:**  Node.js
-
-
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+Metin kuralları: kaynağı ve tarihi olmayan rakam yazılmaz. «Ücretsiz deneme» ya da «X gün ücretsiz» yazılmaz. Toplam cevap ve müşteri sayısı yazılmaz. Müşteri mağazasının ve rakip markanın adı yazılmaz.
