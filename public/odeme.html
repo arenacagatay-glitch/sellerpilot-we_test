@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Ödeme | SellerPilot</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700&display=swap">
+<style>
+@font-face{font-family:Lira;src:url(/lira.woff2) format("woff2");font-weight:400;unicode-range:U+20BA}
+@font-face{font-family:Lira;src:url(/lira-kalin.woff2) format("woff2");font-weight:700;unicode-range:U+20BA}
+*{box-sizing:border-box}
+body{margin:0;background:#FFE9DF;color:#17120F;font:17px/1.5 Lira,"Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:480px;margin:0 auto;padding:40px 16px}
+.marka{font-weight:700;font-size:20px;color:inherit;text-decoration:none}
+.kart{background:#fff;border-radius:8px;padding:24px;margin:16px 0}
+h1{font-size:19px;margin:0 0 16px}
+dl{margin:0}dl div{display:flex;justify-content:space-between;gap:16px;padding:5px 0;color:#625952}
+dd{margin:0;white-space:nowrap}
+dl .toplam{border-top:1px solid #E3DCD7;margin-top:6px;padding-top:12px;font-weight:600;font-size:18px;color:#17120F}
+button{width:100%;margin-top:20px;padding:14px;border:0;border-radius:6px;background:#17120F;color:#fff;font:600 16px/1.2 inherit;font-family:inherit;cursor:pointer}
+button:disabled{opacity:.6}
+.not{font-size:14px;color:#5b4a41;margin:12px 0 0}
+.mesaj{margin:16px 0 0}.iyi{color:#047857;font-weight:600}.kotu{color:#b91c1c}
+a{color:#17120F}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<a class="marka" href="/">SellerPilot</a>
+<div class="kart">
+  <h1 id="ad">Yükleniyor…</h1>
+  <dl id="tutar" hidden>
+    <div><dt>Tutar</dt><dd id="net"></dd></div>
+    <div><dt id="kdvAd"></dt><dd id="kdv"></dd></div>
+    <div class="toplam"><dt>Karttan çekilecek</dt><dd id="toplam"></dd></div>
+  </dl>
+  <p class="mesaj" id="mesaj" role="status" hidden></p>
+  <button id="ode" hidden>Kartla öde</button>
+  <p class="not" id="tek" hidden>Tek seferlik ödemedir, kartınızdan kendiliğinden yeni ödeme çekilmez.</p>
+</div>
+<p class="not">Kart bilgileri PayTR'nin güvenli sayfasında girilir, SellerPilot'a ulaşmaz.</p>
+<p class="not"><a href="https://wa.me/905306216139" rel="noopener">Sorunuz mu var? WhatsApp'tan yazın</a></p>
+</main>
+<script>
+(function () {
+  var UC = 'https://xomqtedspgqnnavdssgl.supabase.co/functions/v1/paytr-teklif-link'
+  var q = new URLSearchParams(location.search), kod = q.get('t') || '', donus = q.get('s')
+  var el = function (id) { return document.getElementById(id) }
+  var tl = function (k) { return (k / 100).toLocaleString('tr-TR', { minimumFractionDigits: 2 }) + ' ₺' }
+  function yaz(metin, sinif) { var m = el('mesaj'); m.textContent = metin; m.className = 'mesaj ' + (sinif || ''); m.hidden = !metin }
+  function sor(islem) {
+    return fetch(UC, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kod: kod, islem: islem }) })
+      .catch(function () { throw new Error('Bağlantı kurulamadı, tekrar deneyin') })
+      .then(function (r) { return r.json().catch(function () { return {} }).then(function (j) {
+        if (!r.ok) throw new Error((j.error && j.error.message) || 'Bir sorun oluştu, tekrar deneyin')
+        return j }) })
+  }
+  function goster(d) {
+    el('ad').textContent = d.ad
+    el('net').textContent = tl(d.net); el('kdv').textContent = tl(d.kdv); el('toplam').textContent = tl(d.toplam)
+    el('kdvAd').textContent = 'KDV (%' + d.kdvOrani + ')'; el('tutar').hidden = false
+    var acik = d.durum === 'acik'
+    el('ode').hidden = el('tek').hidden = !acik
+    if (d.durum === 'odendi') yaz('Ödemeniz alındı, aboneliğiniz açıldı.', 'iyi')
+    else if (!acik) yaz('Bu teklifin süresi doldu. WhatsApp\'tan yazarsanız yenileriz.')
+  }
+  // PayTR'den «tamam» ile dönüş kanıt değildir; sonuç sunucudan sorulur.
+  // O sırada düğme gizli kalır ki aynı ödeme ikinci kez yapılmasın.
+  function bekle(kalan) {
+    return sor('bilgi').catch(function (e) { if (kalan > 0) return null; throw e }).then(function (d) {
+      if (!d) { yaz('Ödemeniz doğrulanıyor, bu sayfada bekleyin…'); setTimeout(function () { bekle(kalan - 1).catch(sonHata) }, 3000); return }
+      if (d.durum === 'odendi') return goster(d)
+      goster(Object.assign({}, d, { durum: 'acik' }))
+      el('ode').hidden = el('tek').hidden = true
+      if (kalan > 0) { yaz('Ödemeniz doğrulanıyor, bu sayfada bekleyin…'); setTimeout(function () { bekle(kalan - 1).catch(sonHata) }, 3000) }
+      else yaz('Ödemenizin onayı henüz gelmedi. Lütfen tekrar ödemeyin, WhatsApp\'tan bize yazın.')
+    })
+  }
+  function sonHata() { el('ad').textContent = 'Ödeme sonucu'; el('ode').hidden = el('tek').hidden = true; yaz('Ödemenizin sonucu okunamadı. Lütfen tekrar ödemeyin, WhatsApp\'tan bize yazın.') }
+  function hata(e) { if (el('tutar').hidden) el('ad').textContent = 'Ödeme sayfası açılamadı'; yaz(e.message, 'kotu') }
+  el('ode').addEventListener('click', function () {
+    var b = el('ode'); b.disabled = true; yaz('')
+    sor('ode').then(function (d) { location.href = 'https://www.paytr.com/odeme/guvenli/' + encodeURIComponent(d.token) })
+      .catch(function (e) { b.disabled = false; hata(e) })
+  })
+  window.addEventListener('pageshow', function (e) { if (e.persisted) el('ode').disabled = false })
+  if (donus === 'tamam') bekle(20).catch(sonHata)
+  else sor('bilgi').then(function (d) { goster(d); if (donus === 'olmadi' && d.durum === 'acik') yaz('Ödeme tamamlanmadı. Tekrar deneyebilirsiniz.', 'kotu') }).catch(hata)
+})()
+</script>
+</body>
+</html>
