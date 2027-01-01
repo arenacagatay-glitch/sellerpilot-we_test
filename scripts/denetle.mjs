@@ -24,5 +24,7 @@ for (const [f, h] of oku) {
   }
 }
 for (const u of ['/mcp', '/kurumsal', '/blog', '/gorsel-studyo', '/danismanlik', '/ortaklik', '/veri-silme.html', '/gizlilik-eklenti.html', '/influencer-veri.html', '/google0f41fb65bd214bda.html', '/instagram/diana-sellerpilot.png', '/robots.txt', '/sitemap.xml', '/paylasim.png']) if (!coz(u)) hata.push(`eksik adres ${u}`);
+for (const f of gez(D).filter((x) => x.endsWith('.css'))) for (const [, u] of readFileSync(f, 'utf8').matchAll(/url\(["']?(\/[^)"']+)/g)) if (!coz(u)) hata.push(`${f}: kırık ${u}`);
+for (const [f, h] of oku) for (const [, u] of h.matchAll(/srcset="([^"\s]+)"/g)) if (!coz(u)) hata.push(`${f}: kırık ${u}`);
 if (hata.length) { console.error(hata.join('\n')); process.exit(1); }
 console.log(`✓ ${html.length} sayfa temiz`);

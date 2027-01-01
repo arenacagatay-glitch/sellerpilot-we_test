@@ -16,6 +16,7 @@ fbq('init','2410373979397389');fbq('track','PageView');
 <noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=2410373979397389&amp;ev=PageView&amp;noscript=1"></noscript>`;
 
 const MENU = [['/#arastirma', 'Ürün araştırması'], ['/#kar', 'Kârlılık'], ['/#sorular', 'Müşteri soruları'], ['/#fiyat', 'Fiyatlar'], ['/blog', 'Blog']];
+const MENU_YENI = [['/#arastirma', 'Ürün araştırması'], ['/#kar', 'Kârlılık'], ['/#sorular', 'Müşteri soruları'], ['/#yapay-zeka', 'MCP'], ['/#fiyat', 'Fiyatlar'], ['/kurumsal', 'Kurumsal'], ['/blog', 'Blog']];
 
 const ALT = [
   ['Ürün', [['/#arastirma', 'Ürün araştırması'], ['/#kar', 'Kârlılık'], ['/#sorular', 'Müşteri soruları'], ['/mcp', 'Yapay zekâ bağlantısı'], ['/gorsel-studyo', 'Görsel Stüdyo'], ['/#fiyat', 'Fiyatlar']]],
@@ -41,7 +42,7 @@ const BETIK = `<script>
 })();
 </script>`;
 
-export function sayfa({ yol, baslik, aciklama, govde, ekHead = '', betik = '', index = true, tur = 'website', mobilCta = true }) {
+export function sayfa({ yol, baslik, aciklama, govde, ekHead = '', betik = '', index = true, tur = 'website', mobilCta = true, yeni = false }) {
   const url = SITE + yol;
   return `<!doctype html>
 <html lang="tr">
@@ -52,15 +53,15 @@ export function sayfa({ yol, baslik, aciklama, govde, ekHead = '', betik = '', i
 <meta name="description" content="${esc(aciklama)}">
 ${index ? `<link rel="canonical" href="${url}">` : '<meta name="robots" content="noindex">'}
 <meta name="google-site-verification" content="-kSrKtRlA3LnfrTFRnRAZFAWOPSh0EmoW4xKSmxkj3U">
-<meta name="theme-color" content="#FF6B35">
+<meta name="theme-color" content="${yeni ? '#0A0807' : '#FF6B35'}">
 <meta property="og:type" content="${tur}"><meta property="og:site_name" content="SellerPilot"><meta property="og:locale" content="tr_TR">
 <meta property="og:title" content="${esc(baslik)}"><meta property="og:description" content="${esc(aciklama)}"><meta property="og:url" content="${url}">
 <meta property="og:image" content="${SITE}/paylasim.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+${yeni ? '<link rel="preload" href="/ana/inter.woff2" as="font" type="font/woff2" crossorigin>\n<link rel="stylesheet" href="/ana.css">' : `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/site.css">`}
 ${ekHead}${PIXEL}
 </head>
 <body${mobilCta ? ' class="mcta"' : ''}>
@@ -68,7 +69,7 @@ ${ekHead}${PIXEL}
 <header class="ust"><div class="en">
   <a class="logo" href="/" aria-label="SellerPilot ana sayfa">${LOGO}SellerPilot</a>
   <button id="menu-ac" type="button" aria-expanded="false" aria-controls="menu">Menü</button>
-  <nav id="menu" aria-label="Ana menü">${MENU.map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}<a class="giris" href="${PANEL}">Giriş yap</a></nav>
+  <nav id="menu" aria-label="Ana menü">${(yeni ? MENU_YENI : MENU).map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}<a class="giris" href="${PANEL}">Giriş yap</a></nav>
   <a class="dugme kucuk" href="${kayit('ust')}">Ücretsiz hesap aç</a>
 </div></header>
 <main id="icerik">
