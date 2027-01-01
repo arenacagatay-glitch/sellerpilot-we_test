@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "vite build && node scripts/prerender.mjs && node scripts/anasayfa-yerlestir.mjs",
+  "buildCommand": "npm run build",
   "rewrites": [
     {
       "source": "/mcp",
@@ -9,10 +9,6 @@
     {
       "source": "/kurumsal",
       "destination": "/kurumsal.html"
-    },
-    {
-      "source": "/((?!api/)(?!.*\\.).*)",
-      "destination": "/app.html"
     }
   ],
   "headers": [
@@ -21,7 +17,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://connect.facebook.net https://aistudiocdn.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https://xomqtedspgqnnavdssgl.supabase.co; connect-src 'self' https://xomqtedspgqnnavdssgl.supabase.co https://script.google.com https://script.googleusercontent.com https://www.facebook.com https://connect.facebook.net https://aistudiocdn.com; frame-src https://www.facebook.com; form-action 'self' https://script.google.com; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests"
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://connect.facebook.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https://xomqtedspgqnnavdssgl.supabase.co; connect-src 'self' https://xomqtedspgqnnavdssgl.supabase.co https://www.facebook.com https://connect.facebook.net; frame-src https://www.facebook.com; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests"
         },
         {
           "key": "X-Frame-Options",
@@ -48,6 +44,30 @@
           "value": "none"
         }
       ]
+    }
+  ],
+  "framework": null,
+  "outputDirectory": "dist",
+  "redirects": [
+    {
+      "source": "/v2",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/app.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/anasayfa.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/studio/odeme/:sonuc",
+      "destination": "https://app.sellerpilot.cloud/gorsel-studyo",
+      "permanent": false
     }
   ]
 }
