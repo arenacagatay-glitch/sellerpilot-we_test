@@ -182,6 +182,9 @@ details p{padding:0 34px 20px 0;color:var(--gri)}
 .form{display:grid;gap:16px;background:#fff;padding:30px;border-radius:8px}
 .form label{display:grid;gap:6px;font-weight:600;font-size:16px}
 .form input{font:inherit;min-height:48px;padding:8px 12px;border:1px solid #8d827a;border-radius:4px;width:100%;background:#fff;color:var(--ink)}
+.form .secenek{grid-template-columns:24px minmax(0,1fr);gap:12px;align-items:start;min-height:44px;padding-block:8px;font-weight:400;cursor:pointer}
+.form .secenek input{width:22px;height:22px;min-height:0;margin:1px 0 0;padding:0;accent-color:var(--ink)}
+.yakinda{border-top:1px solid var(--cizgi)}.yakinda .eylem{margin-top:28px}.yakinda .maddeler{margin-top:0}.yakinda .maddeler li{padding:18px 0}
 .kurulum{counter-reset:a;list-style:none;padding:0;margin:36px 0 0}
 .kurulum li{counter-increment:a;display:grid;grid-template-columns:2.4em minmax(0,1fr);border-top:1px solid var(--cizgi);padding:18px 0}
 .kurulum li::before{content:counter(a);font-weight:700;font-size:1.25rem}

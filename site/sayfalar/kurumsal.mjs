@@ -10,6 +10,8 @@ export default sayfa({
   <li><h3>Bir hafta onaylayın</h3><p>SellerPilot hazırlar, siz bakıp gönderirsiniz. Yalnız sipariş numarası gibi kesin bilgiler kendiliğinden gider. Üslup ve kurallar bu hafta oturur.</p></li>
   <li><h3>Otomatiğe geçin</h3><p>Hazır olduğunuzda cevaplar kendiliğinden gider. Zor sorular ekibinize düşmeye devam eder.</p></li>
 </ol></div></section>
+<section class="bant yakinda" id="on-kayit"><div class="en iki"><div class="yazi"><h2>Yakında, kurumsal ön kayıt</h2><p>Trendyol dışında gelen müşteri sorularını da aynı kurallarla cevaplayacak bir kurumsal paket hazırlıyoruz. Bu üçü henüz kullanıma açık değil. Açıldığında önce ön kayıt yaptıranlara haber veririz.</p><div class="eylem"><a class="dugme" href="#gorusme" id="onkayit-ac">Ön kayıt yaptırın</a></div></div>
+<ul class="maddeler"><li><b>Instagram mesajları</b><span>Mağazanızın hesabına gelen ürün, beden ve kargo soruları.</span></li><li><b>WhatsApp</b><span>İşletme hattınıza yazan müşterinin soruları.</span></li><li><b>Sesli asistan</b><span>Yazmak yerine konuşmayı seçen müşteri için.</span></li></ul></div></section>
 <section class="bant acik" id="gorusme"><div class="en iki"><div class="yazi"><h2>Kendi sorularınızla deneyelim.</h2><p>Görüşmede mağazanızın son sorularını açar, SellerPilot’un nasıl cevapladığını gösteririz.</p><p>Doğrudan yazmak isterseniz: <a href="mailto:iletisim@sellerpilot.cloud">iletisim@sellerpilot.cloud</a></p></div>
 <form class="form" id="frm" novalidate>
   <label>Adınız soyadınız<input name="ad" required autocomplete="name"></label>
@@ -17,6 +19,7 @@ export default sayfa({
   <label>E-posta<input name="email" type="email" required autocomplete="email"></label>
   <label>Telefon (isteğe bağlı)<input name="tel" type="tel" autocomplete="tel"></label>
   <label>Uygun gün ve saat (isteğe bağlı)<input name="zaman" placeholder="Perşembe 14:00"></label>
+  <label class="secenek"><input name="onkayit" type="checkbox"><span>Instagram, WhatsApp ve sesli asistan için ön kayıt yaptırmak istiyorum</span></label>
   <input name="web" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
   <p id="frmnot" role="alert" hidden></p>
   <button class="dugme" type="submit">Görüşme isteyin</button>
@@ -25,10 +28,15 @@ export default sayfa({
 (function(){
   var f=document.getElementById('frm'),n=document.getElementById('frmnot'),b=f.querySelector('button');
   function yaz(t){n.textContent=t;n.hidden=false}
+  var o=f.elements.onkayit;
+  function dugme(){b.textContent=o.checked?'Ön kayıt yaptırın':'Görüşme isteyin'}
+  o.addEventListener('change',dugme);dugme();
+  document.getElementById('onkayit-ac').addEventListener('click',function(){o.checked=true;dugme()});
   f.addEventListener('submit',function(e){
     e.preventDefault();n.hidden=true;
     var d=new FormData(f),v={kaynak:'kurumsal'};
     ['ad','sirket','email','tel','zaman','web'].forEach(function(k){v[k]=String(d.get(k)||'').trim()});
+    if(o.checked)v.kaynak='kurumsal, ÖN KAYIT: Instagram, WhatsApp, sesli asistan';
     if(!v.ad||!v.sirket||!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(v.email)){yaz('Ad, şirket ve geçerli bir e-posta yazın.');return}
     b.disabled=true;b.textContent='Gönderiliyor';
     fetch('/api/gorusme',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(v)})
@@ -36,7 +44,7 @@ export default sayfa({
         if(!j||!j.ok)throw 0;
         if(window.fbq)fbq('track','Lead',{kaynak:'kurumsal'});
         f.textContent='';var p=document.createElement('p');p.setAttribute('role','status');p.textContent='Talebinizi aldık. Aynı gün içinde '+v.email+' adresine döneceğiz.';f.appendChild(p);
-      }).catch(function(){b.disabled=false;b.textContent='Görüşme isteyin';yaz('Gönderilemedi. Lütfen iletisim@sellerpilot.cloud adresine yazın.')});
+      }).catch(function(){b.disabled=false;dugme();yaz('Gönderilemedi. Lütfen iletisim@sellerpilot.cloud adresine yazın.')});
   });
 })();
 </script>`,
