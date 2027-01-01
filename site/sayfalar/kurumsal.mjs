@@ -10,7 +10,7 @@ export default sayfa({
   <li><h3>Bir hafta onaylayın</h3><p>SellerPilot hazırlar, siz bakıp gönderirsiniz. Yalnız sipariş numarası gibi kesin bilgiler kendiliğinden gider. Üslup ve kurallar bu hafta oturur.</p></li>
   <li><h3>Otomatiğe geçin</h3><p>Hazır olduğunuzda cevaplar kendiliğinden gider. Zor sorular ekibinize düşmeye devam eder.</p></li>
 </ol></div></section>
-<section class="bant yakinda" id="on-kayit"><div class="en iki"><div class="yazi"><h2>Yakında, kurumsal ön kayıt</h2><p>Trendyol dışında gelen müşteri sorularını da aynı kurallarla cevaplayacak bir kurumsal paket hazırlıyoruz. Bu üçü henüz kullanıma açık değil. Açıldığında önce ön kayıt yaptıranlara haber veririz.</p><div class="eylem"><a class="dugme" href="#gorusme" id="onkayit-ac">Ön kayıt yaptırın</a></div></div>
+<section class="bant yakinda" id="on-kayit"><div class="en iki"><div class="yazi"><h2>Yakında, kurumsal ön kayıt</h2><p>Trendyol dışında gelen müşteri sorularını da aynı kurallarla cevaplayacak bir kurumsal paket hazırlıyoruz. Bu üçü henüz kullanıma açık değil. Açıldığında önce ön kayıt yaptıranlara haber veririz.</p><div class="eylem"><a class="dugme" href="#frm" id="onkayit-ac">Ön kayıt yaptırın</a></div></div>
 <ul class="maddeler"><li><b>Instagram mesajları</b><span>Mağazanızın hesabına gelen ürün, beden ve kargo soruları.</span></li><li><b>WhatsApp</b><span>İşletme hattınıza yazan müşterinin soruları.</span></li><li><b>Sesli asistan</b><span>Yazmak yerine konuşmayı seçen müşteri için.</span></li></ul></div></section>
 <section class="bant acik" id="gorusme"><div class="en iki"><div class="yazi"><h2>Kendi sorularınızla deneyelim.</h2><p>Görüşmede mağazanızın son sorularını açar, SellerPilot’un nasıl cevapladığını gösteririz.</p><p>Doğrudan yazmak isterseniz: <a href="mailto:iletisim@sellerpilot.cloud">iletisim@sellerpilot.cloud</a></p></div>
 <form class="form" id="frm" novalidate>
@@ -29,8 +29,8 @@ export default sayfa({
   var f=document.getElementById('frm'),n=document.getElementById('frmnot'),b=f.querySelector('button');
   function yaz(t){n.textContent=t;n.hidden=false}
   var o=f.elements.onkayit;
-  function dugme(){b.textContent=o.checked?'Ön kayıt yaptırın':'Görüşme isteyin'}
-  o.addEventListener('change',dugme);dugme();
+  function dugme(){if(!b.disabled)b.textContent=o.checked?'Ön kayıt yaptırın':'Görüşme isteyin'}
+  o.addEventListener('change',dugme);window.addEventListener('pageshow',dugme);
   document.getElementById('onkayit-ac').addEventListener('click',function(){o.checked=true;dugme()});
   f.addEventListener('submit',function(e){
     e.preventDefault();n.hidden=true;
@@ -43,7 +43,7 @@ export default sayfa({
       .then(function(r){return r.json()}).then(function(j){
         if(!j||!j.ok)throw 0;
         if(window.fbq)fbq('track','Lead',{kaynak:'kurumsal'});
-        f.textContent='';var p=document.createElement('p');p.setAttribute('role','status');p.textContent='Talebinizi aldık. Aynı gün içinde '+v.email+' adresine döneceğiz.';f.appendChild(p);
+        f.textContent='';var p=document.createElement('p');p.setAttribute('role','status');p.textContent=v.kaynak==='kurumsal'?'Talebinizi aldık. Aynı gün içinde '+v.email+' adresine döneceğiz.':'Ön kaydınızı aldık. Açıldığında '+v.email+' adresine haber vereceğiz.';f.appendChild(p);
       }).catch(function(){b.disabled=false;dugme();yaz('Gönderilemedi. Lütfen iletisim@sellerpilot.cloud adresine yazın.')});
   });
 })();
